@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bermain & Belajar untuk Anak</title>
+    
+    <!-- Memuat Tailwind CSS untuk styling yang cepat dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Memuat Google Fonts: Fredoka (Font bulat yang ramah untuk anak-anak) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Memuat Phosphor Icons untuk ikon-ikon pendukung -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            /* Background gradien yang ceria dan menarik perhatian anak */
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            background-attachment: fixed;
+        }
+
+        /* Tombol dengan efek 3D (chunky buttons) */
+        .btn-3d {
+            transition: all 0.1s;
+            position: relative;
+            top: 0;
+        }
+        .btn-3d:active {
+            top: 4px;
+            box-shadow: none !important;
+        }
+
+        /* Animasi mengambang untuk elemen gambar/emoji */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animasi Pop untuk feedback (Benar/Salah) */
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Efek goyang kalau jawaban salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+
+    <div id="app-container" class="bg-white rounded-[2rem] shadow-2xl p-6 sm:p-10 w-full max-w-lg mx-auto relative overflow-hidden border-8 border-white/50 backdrop-blur-sm">
+        
+        <!-- Layar Utama (Home) -->
+        <div id="screen-home" class="flex flex-col items-center justify-center space-y-8 py-8">
+            <div class="text-center">
+                <div class="text-6xl mb-4 animate-float">🌟👦👧🌟</div>
+                <h1 class="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-500 drop-shadow-sm">Ayo Belajar!</h1>
+                <p class="text-gray-500 text-lg mt-2 font-medium">Pilih permainan serumu hari ini</p>
+            </div>
+            
+            <div class="w-full flex flex-col space-y-4">
+                <button onclick="navigateTo('reading')" class="btn-3d bg-pink-400 hover:bg-pink-500 text-white font-bold text-2xl py-4 px-6 rounded-2xl shadow-[0_6px_0_#be185d] flex items-center justify-center space-x-3 w-full">
+                    <span class="text-3xl">📖</span>
+                    <span>Membaca</span>
+                </button>
+                
+                <button onclick="navigateTo('counting')" class="btn-3d bg-green-400 hover:bg-green-500 text-white font-bold text-2xl py-4 px-6 rounded-2xl shadow-[0_6px_0_#15803d] flex items-center justify-center space-x-3 w-full">
+                    <span class="text-3xl">🔢</span>
+                    <span>Menghitung</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Layar Membaca -->
+        <div id="screen-reading" class="hidden flex-col items-center py-4">
+            <div class="w-full flex justify-between items-center mb-6">
+                <button onclick="navigateTo('home')" class="btn-3d bg-gray-200 hover:bg-gray-300 text-gray-700 p-3 rounded-xl shadow-[0_4px_0_#9ca3af]">
+                    <i class="ph-bold ph-arrow-left text-2xl"></i>
+                </button>
+                <h2 class="text-2xl font-bold text-pink-500">Membaca</h2>
+                <div class="w-12"></div> <!-- Spacer -->
+            </div>
+
+            <div class="bg-blue-50 rounded-3xl w-full p-8 flex flex-col items-center shadow-inner border-2 border-blue-100">
+                <div id="read-emoji" class="text-8xl sm:text-9xl mb-6 animate-float drop-shadow-lg">🍎</div>
+                <h3 id="read-word" class="text-5xl font-bold text-gray-800 mb-2 uppercase tracking-wide">APEL</h3>
+                <p id="read-syllables" class="text-2xl font-medium text-blue-600 tracking-[0.2em] mb-8 bg-white px-4 py-2 rounded-full shadow-sm">A - PEL</p>
+                
+                <button onclick="playWordSound()" class="btn-3d bg-blue-500 hover:bg-blue-600 text-white font-bold text-xl py-3 px-8 rounded-full shadow-[0_6px_0_#1d4ed8] flex items-center space-x-2">
+                    <i class="ph-fill ph-speaker-high text-2xl"></i>
+                    <span>Dengarkan</span>
+                </button>
+            </div>
+
+            <button onclick="nextReadingWord()" class="btn-3d mt-8 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold text-xl py-3 px-8 rounded-2xl shadow-[0_6px_0_#b45309] flex items-center space-x-2">
+                <span>Selanjutnya</span>
+                <i class="ph-bold ph-arrow-right text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Layar Menghitung -->
+        <div id="screen-counting" class="hidden flex-col items-center py-4">
+             <div class="w-full flex justify-between items-center mb-6">
+                <button onclick="navigateTo('home')" class="btn-3d bg-gray-200 hover:bg-gray-300 text-gray-700 p-3 rounded-xl shadow-[0_4px_0_#9ca3af]">
+                    <i class="ph-bold ph-arrow-left text-2xl"></i>
+                </button>
+                <h2 class="text-2xl font-bold text-green-600">Menghitung</h2>
+                <div class="w-12"></div> <!-- Spacer -->
+            </div>
+
+            <div class="bg-yellow-50 rounded-3xl w-full p-6 flex flex-col items-center shadow-inner border-2 border-yellow-100">
+                <div class="flex items-center justify-center space-x-4 mb-6 text-4xl sm:text-5xl flex-wrap">
+                    <div id="math-obj-1" class="flex flex-wrap justify-center max-w-[120px] tracking-tighter">🍎🍎</div>
+                    <div class="text-yellow-600 font-bold">+</div>
+                    <div id="math-obj-2" class="flex flex-wrap justify-center max-w-[120px] tracking-tighter">🍎</div>
+                    <div class="text-yellow-600 font-bold">=</div>
+                    <div class="text-gray-400 font-bold">?</div>
+                </div>
+                
+                <!-- Pilihan Jawaban -->
+                <div id="math-choices" class="grid grid-cols-2 gap-4 w-full mt-4">
+                    <!-- Tombol digenerate via JS -->
+                </div>
+            </div>
+            
+            <button onclick="nextMathProblem()" id="btn-next-math" class="hidden btn-3d mt-8 bg-green-500 hover:bg-green-600 text-white font-bold text-xl py-3 px-8 rounded-2xl shadow-[0_6px_0_#15803d] items-center space-x-2">
+                <span>Soal Berikutnya</span>
+                <i class="ph-bold ph-arrow-right text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Overlay Feedback -->
+        <div id="feedback-overlay" class="hidden absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center">
+            <div id="feedback-content" class="text-center transform scale-0">
+                <div id="feedback-emoji" class="text-8xl mb-4">🌟</div>
+                <h2 id="feedback-text" class="text-4xl font-bold text-green-500 mb-6 drop-shadow-md">Hebat!</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Kosakata untuk Belajar Membaca
+        const readingData = [
+            { word: 'Kucing', syllables: 'Ku - cing', emoji: '🐱' },
+            { word: 'Buku', syllables: 'Bu - ku', emoji: '📖' },
+            { word: 'Apel', syllables: 'A - pel', emoji: '🍎' },
+            { word: 'Mobil', syllables: 'Mo - bil', emoji: '🚗' },
+            { word: 'Rumah', syllables: 'Ru - mah', emoji: '🏠' },
+            { word: 'Pohon', syllables: 'Po - hon', emoji: '🌳' },
+            { word: 'Sapi', syllables: 'Sa - pi', emoji: '🐮' },
+            { word: 'Bulan', syllables: 'Bu - lan', emoji: '🌙' },
+            { word: 'Gajah', syllables: 'Ga - jah', emoji: '🐘' },
+            { word: 'Jeruk', syllables: 'Je - ruk', emoji: '🍊' },
+            { word: 'Ayam', syllables: 'A - yam', emoji: '🐔' }
+        ];
+
+        // Emojis untuk mode menghitung
+        const mathEmojis = ['🍎', '⭐', '🎈', '🚗', '🐶', '⚽', '🍓', '🦋'];
+
+        // State Aplikasi
+        let currentReadingWord = null;
+        let currentMathAnswer = 0;
+        let synth = window.speechSynthesis;
+
+        function navigateTo(screenId) {
+            // Sembunyikan semua layar
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-reading').classList.add('hidden');
+            document.getElementById('screen-counting').classList.add('hidden');
+            
+            // Hentikan suara jika sedang berbunyi
+            if(synth.speaking) { synth.cancel(); }
+
+            // Tampilkan layar yang dipilih dan ubah ke flex
+            const targetScreen = document.getElementById(`screen-${screenId}`);
+            targetScreen.classList.remove('hidden');
+            targetScreen.classList.add('flex'); // Pastikan flexbox aktif kembali
+            
+            // Inisialisasi data berdasarkan layar
+            if (screenId === 'reading') {
+                nextReadingWord();
+            } else if (screenId === 'counting') {
+                document.getElementById('btn-next-math').classList.remove('flex');
+                document.getElementById('btn-next-math').classList.add('hidden');
+                nextMathProblem();
+            }
+        }
+
+        function nextReadingWord() {
+            // Pilih kata acak yang berbeda dari sebelumnya
+            let newWord;
+            do {
+                newWord = readingData[Math.floor(Math.random() * readingData.length)];
+            } while (currentReadingWord === newWord && readingData.length > 1);
+            
+            currentReadingWord = newWord;
+
+            // Perbarui DOM
+            document.getElementById('read-emoji').innerText = currentReadingWord.emoji;
+            document.getElementById('read-word').innerText = currentReadingWord.word;
+            document.getElementById('read-syllables').innerText = currentReadingWord.syllables;
+            
+            // Tambahkan animasi pop halus saat ganti kata
+            const emojiEl = document.getElementById('read-emoji');
+            emojiEl.classList.remove('animate-float');
+            void emojiEl.offsetWidth; // trigger reflow
+            emojiEl.classList.add('animate-float');
+        }
+
+        function playWordSound() {
+            if (!currentReadingWord) return;
+            
+            if (synth.speaking) {
+                console.error('speechSynthesis.speaking');
+                return;
+            }
+
+            const utterThis = new SpeechSynthesisUtterance(currentReadingWord.word);
+            
+            // Coba atur bahasa ke Indonesia
+            utterThis.lang = 'id-ID';
+            // Perlambat sedikit agar jelas
+            utterThis.rate = 0.8; 
+            utterThis.pitch = 1.2; // Suara agak tinggi biar terkesan ceria
+
+            synth.speak(utterThis);
+        }
+
+        function nextMathProblem() {
+            document.getElementById('btn-next-math').classList.add('hidden');
+            document.getElementById('btn-next-math').classList.remove('flex');
+            document.getElementById('math-choices').classList.remove('pointer-events-none');
+
+            // Generate Angka acak (1-5) agar mudah untuk anak
+            const num1 = Math.floor(Math.random() * 5) + 1;
+            const num2 = Math.floor(Math.random() * 5) + 1;
+            currentMathAnswer = num1 + num2;
+
+            // Pilih emoji acak untuk soal ini
+            const emoji = mathEmojis[Math.floor(Math.random() * mathEmojis.length)];
+
+            // Render emoji ke layar
+            document.getElementById('math-obj-1').innerText = emoji.repeat(num1);
+            document.getElementById('math-obj-2').innerText = emoji.repeat(num2);
+
+            // Buat pilihan jawaban (1 benar, 3 salah)
+            let choices = [currentMathAnswer];
+            while (choices.length < 4) {
+                // Generate jawaban salah dekat dengan jawaban benar
+                let wrongAnswer = currentMathAnswer + (Math.floor(Math.random() * 5) - 2);
+                if (wrongAnswer > 0 && !choices.includes(wrongAnswer)) {
+                    choices.push(wrongAnswer);
+                }
+            }
+
+            // Acak urutan pilihan (Fisher-Yates Shuffle)
+            for (let i = choices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [choices[i], choices[j]] = [choices[j], choices[i]];
+            }
+
+            // Render tombol pilihan
+            const choicesContainer = document.getElementById('math-choices');
+            choicesContainer.innerHTML = '';
+            
+            // Warna-warni tombol
+            const colors = ['bg-red-400 border-red-600', 'bg-blue-400 border-blue-600', 'bg-purple-400 border-purple-600', 'bg-orange-400 border-orange-600'];
+
+            choices.forEach((choice, index) => {
+                const colorClass = colors[index % colors.length].split(' ');
+                const btn = document.createElement('button');
+                btn.className = `btn-3d ${colorClass[0]} hover:opacity-90 text-white font-bold text-4xl py-4 rounded-2xl shadow-[0_5px_0_var(--tw-shadow-color)] transition-transform`;
+                // Set custom property for shadow color dynamically based on border class
+                const shadowColor = colorClass[1].replace('border-', 'text-'); // Hacky way for tailwind colors, better to use hardcoded hex in style if complex, but we use tailwind classes
+                btn.style.setProperty('--tw-shadow-color', 'rgba(0,0,0,0.2)'); // default fallback
+                
+                // Set proper shadow based on color
+                if(index === 0) btn.style.boxShadow = "0 6px 0 #b91c1c"; // red
+                if(index === 1) btn.style.boxShadow = "0 6px 0 #1d4ed8"; // blue
+                if(index === 2) btn.style.boxShadow = "0 6px 0 #7e22ce"; // purple
+                if(index === 3) btn.style.boxShadow = "0 6px 0 #c2410c"; // orange
+
+                btn.innerText = choice;
+                btn.onclick = () => checkMathAnswer(choice, btn);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function checkMathAnswer(selected, buttonElement) {
+            if (selected === currentMathAnswer) {
+                // Jawaban Benar
+                showFeedback(true);
+                // Matikan klik lebih lanjut
+                document.getElementById('math-choices').classList.add('pointer-events-none');
+                
+                // Tampilkan tombol lanjut
+                const btnNext = document.getElementById('btn-next-math');
+                btnNext.classList.remove('hidden');
+                btnNext.classList.add('flex');
+            } else {
+                // Jawaban Salah
+                buttonElement.classList.add('animate-shake');
+                buttonElement.classList.add('opacity-50');
+                
+                // Hapus class agar bisa diulang animasinya nanti jika diklik lagi
+                setTimeout(() => {
+                    buttonElement.classList.remove('animate-shake');
+                }, 500);
+            }
+        }
+
+        function showFeedback(isSuccess) {
+            const overlay = document.getElementById('feedback-overlay');
+            const content = document.getElementById('feedback-content');
+            const emoji = document.getElementById('feedback-emoji');
+            const text = document.getElementById('feedback-text');
+
+            if (isSuccess) {
+                emoji.innerText = '🌟🎉';
+                text.innerText = 'Hebat Sekali!';
+                text.className = 'text-5xl font-bold text-green-500 mb-6 drop-shadow-md';
+                playSoundEffect('success');
+            } 
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            
+            // Animasi pop in
+            content.classList.remove('scale-0');
+            content.classList.add('animate-pop');
+
+            // Sembunyikan setelah 2 detik
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                content.classList.remove('animate-pop');
+                content.classList.add('scale-0');
+            }, 2000);
+        }
+
+        // Efek suara sederhana menggunakan Web Audio API (Opsional untuk buat menarik)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSoundEffect(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'success') {
+                // Suara "Ting-Ting" (Nada naik)
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                oscillator.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1); // A5
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+    </script>
+</body>
+</html>
